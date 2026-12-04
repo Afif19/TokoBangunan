@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Barang - SI Toko Bangunan</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome 6.4 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- DataTables Bootstrap 5 CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css">
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        /* Tabel Data Barang: ringkas, sebaris, dan tanpa geser horizontal di desktop */
+        #barang-table {
+            width: 100% !important;
+        }
+
+        #barang-table thead th {
+            padding: 0.65rem 1.15rem 0.65rem 0.4rem;
+            font-size: 0.7rem;
+            letter-spacing: 0.3px;
+            line-height: 1.25;
+            white-space: normal;
+            vertical-align: middle;
+        }
+
+        #barang-table thead th.no-sort {
+            padding-right: 0.4rem !important;
+        }
+
+        #barang-table tbody td {
+            padding: 0.65rem 0.4rem;
+            font-size: 0.8125rem;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        #barang-table thead th:first-child,
+        #barang-table tbody td:first-child {
+            padding-left: 0.75rem;
+        }
+
+        #barang-table thead th:last-child,
+        #barang-table tbody td:last-child {
+            padding-right: 0.75rem;
+        }
+
+        #barang-table .nama-barang-text {
+            display: inline-block;
+            max-width: clamp(145px, 16vw, 280px);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        #barang-table .badge {
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0.34em 0.55em;
+        }
+
+        @media (min-width: 1200px) and (max-width: 1359.98px) {
+            #barang-table thead th {
+                padding: 0.6rem 1.05rem 0.6rem 0.32rem;
+                font-size: 0.67rem;
+            }
+
+            #barang-table tbody td {
+                padding: 0.6rem 0.32rem;
+                font-size: 0.78rem;
+            }
+        }
+
+        @media (max-width: 1199.98px) {
+            #barang-table thead {
+                display: none;
+            }
+
+            #barang-table tbody tr {
+                display: grid;
+                grid-template-columns: repeat(12, minmax(0, 1fr));
+                gap: 0.6rem 0.75rem;
+                padding: 1rem;
+                border-bottom: 1px solid var(--border-color);
+                align-items: center;
+            }
+
+            #barang-table tbody tr:last-child {
+                border-bottom: 0;
+            }
+
+            #barang-table tbody td {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 0 !important;
+                border: 0 !important;
+                white-space: normal !important;
+                text-align: left !important;
+                min-width: 0;
+            }
+
+            #barang-table tbody td.dataTables_empty,
+            #barang-table tbody td[colspan] {
+                grid-column: 1 / -1;
+                align-items: center;
+                text-align: center !important;
+                padding: 1.5rem 0.5rem !important;
+            }
+
+            #barang-table tbody td[data-label]::before {
+                content: attr(data-label);
+                font-size: 0.66rem;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 0.35px;
+                color: var(--text-muted);
+                margin-bottom: 0.15rem;
+            }
+
+            #barang-table .nama-barang-text {
+                max-width: 100%;
+            }
+
+            #barang-table tbody td[data-label="No"] {
+                grid-column: span 1;
+                order: 1;
+            }
+
+            #barang-table tbody td[data-label="Kode"] {
+                grid-column: span 2;
+                order: 2;
+            }
+
+            #barang-table tbody td[data-label="Nama Barang"] {
+                grid-column: span 5;
+                order: 3;
+            }
+
+            #barang-table tbody td[data-label="Status"] {
+                grid-column: span 2;
+                order: 4;
+                align-items: flex-end;
+            }
+
+            #barang-table tbody td[data-label="Aksi"] {
+                grid-column: span 2;
+                order: 5;
+                align-items: flex-end;
+            }
+
+            #barang-table tbody td[data-label="No"]::before,
+            #barang-table tbody td[data-label="Kode"]::before,
+            #barang-table tbody td[data-label="Nama Barang"]::before,
+            #barang-table tbody td[data-label="Status"]::before,
+            #barang-table tbody td[data-label="Aksi"]::before {
+                display: none;
+            }
+
+            #barang-table tbody td[data-label="Kategori"] {
+                grid-column: span 3;
+                order: 6;
+            }
+
+            #barang-table tbody td[data-label="Satuan Utuh"] {
+                grid-column: span 3;
+                order: 7;
+            }
+
+            #barang-table tbody td[data-label="Satuan Eceran"] {
+                grid-column: span 3;
+                order: 8;
+            }
+
+            #barang-table tbody td[data-label="Stok Utuh"] {
+                grid-column: span 3;
+                order: 9;
+            }
+
+            #barang-table tbody td[data-label="Stok Eceran"] {
+                grid-column: span 4;
+                order: 10;
+            }
+
+            #barang-table tbody td[data-label="Harga Beli"] {
+                grid-column: span 4;
+                order: 11;
+            }
+
+            #barang-table tbody td[data-label="Harga Jual"] {
+                grid-column: span 4;
+                order: 12;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            #barang-table tbody tr {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                padding: 0.85rem 0.75rem;
+            }
+
+            #barang-table tbody td[data-label="No"] {
+                display: none;
+            }
+
+            #barang-table tbody td[data-label="Kode"] {
+                grid-column: span 1;
+                order: 1;
+            }
+
+            #barang-table tbody td[data-label="Status"] {
+                grid-column: span 1;
+                order: 2;
+                align-items: flex-end;
+            }
+
+            #barang-table tbody td[data-label="Nama Barang"] {
+                grid-column: span 2;
+                order: 3;
+                font-size: 0.9rem;
+            }
+
+            #barang-table tbody td[data-label="Kategori"] {
+                grid-column: span 1;
+                order: 4;
+            }
+
+            #barang-table tbody td[data-label="Satuan Utuh"] {
+                grid-column: span 1;
+                order: 5;
+            }
+
+            #barang-table tbody td[data-label="Satuan Eceran"] {
+                grid-column: span 1;
+                order: 6;
+            }
+
+            #barang-table tbody td[data-label="Stok Utuh"] {
+                grid-column: span 1;
+                order: 7;
+            }
+
+            #barang-table tbody td[data-label="Stok Eceran"] {
+                grid-column: span 1;
+                order: 8;
+            }
+
+            #barang-table tbody td[data-label="Harga Beli"] {
+                grid-column: span 1;
+                order: 9;
+            }
+
+            #barang-table tbody td[data-label="Harga Jual"] {
+                grid-column: span 1;
+                order: 10;
+            }
+
+            #barang-table tbody td[data-label="Aksi"] {
+                grid-column: span 1;
+                order: 11;
+                align-items: flex-end;
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <script src="assets/js/db.js"></script>
+    <script>
+        DB.checkAuth();
+    </script>
+
+    <div id="wrapper">
+        <!-- Sidebar Navigation -->
+        <nav id="sidebar">
+            <div class="sidebar-header">
+                <a href="dashboard.html" class="sidebar-brand">
+                    <i class="fa-solid fa-trowel-bricks"></i>
+                    <span>Toko Bangunan</span>
+                </a>
+            </div>
+
+            <ul class="components m-0 p-0">
+                <li id="menu-dashboard">
+                    <a href="dashboard.html">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                
+                <li id="menu-barang" class="active">
+                    <a href="barang.html">
+                        <i class="fa-solid fa-box"></i>
+                        <span>Data Barang</span>
+                    </a>
+                </li>
+                
+                <li id="menu-barang_masuk">
+                    <a href="barang_masuk.html">
+                        <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                        <span>Pencatatan Barang Masuk</span>
+                    </a>
+                </li>
+                
+                <li id="menu-penjualan">
+                    <a href="penjualan.html">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <span>Pencatatan Penjualan</span>
+                    </a>
+                </li>
+                
+                <li id="menu-laporan">
+                    <a href="laporan.html">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                        <span>Laporan</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="auth/logout.html" onclick="return confirm('Apakah Anda yakin ingin keluar dari sistem?');" class="text-warning">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <p class="m-0 text-center">&copy; 2026 Toko Bangunan</p>
+            </div>
+        </nav>
+        
+        <!-- Main Content Area Wrapper -->
+        <div id="content">
+            <!-- Top Navbar -->
+            <nav class="navbar navbar-expand-lg top-navbar">
+                <div class="container-fluid p-0">
+                    <button type="button" id="sidebarCollapse" class="btn-toggle-sidebar me-2">
+                        <i class="fa fa-bars"></i>
+                    </button>
+                    
+                    <div class="ms-auto d-flex align-items-center">
+                        <span class="me-3 text-muted d-none d-md-inline-block">
+                            Selamat Datang, <strong id="logged-username">Admin</strong>
+                        </span>
+                        <div class="dropdown">
+                            <a class="text-decoration-none dropdown-toggle text-dark" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fa-solid fa-circle-user fa-xl" style="color: var(--primary-color);"></i>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2">
+                                <li>
+                                    <span class="dropdown-item-text d-md-none text-muted border-bottom pb-2" id="logged-username-mobile">
+                                        Hi, Admin
+                                    </span>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2 text-danger fw-medium" href="auth/logout.html">
+                                        <i class="fa-solid fa-right-from-bracket me-2"></i>Logout
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+            
+            <!-- Dynamic Content container -->
+            <div class="main-content">
+                <!-- Content Header -->
+                <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+                    <div>
+                        <h4 class="fw-bold text-dark mb-0">Data Barang</h4>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="kategori.html" class="btn btn-outline-primary">
+                            <i class="fa-solid fa-tags me-1"></i> Kelola Kategori
+                        </a>
+                        <button type="button" class="btn btn-outline-info" data-bs-toggle="modal" data-bs-target="#modalHistoriPemecahan" id="btnHistoriPemecahan">
+                            <i class="fa-solid fa-clock-rotate-left me-1"></i> Histori Pemecahan
+                        </button>
+                        <button type="button" class="btn btn-warning text-dark" data-bs-toggle="modal" data-bs-target="#modalPemecahanSatuan" id="btnOpenPemecahan">
+                            <i class="fa-solid fa-boxes-packing me-1"></i> Pecah Satuan
+                        </button>
+                        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addBarangModal">
+                            <i class="fa-solid fa-plus me-1"></i> Tambah Barang
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Display alert message -->
+                <div id="alert-container"></div>
+
+                <!-- Products Table Card -->
+                <div class="card card-table">
+                    <div class="card-body p-3">
+                        <table class="table table-hover align-middle w-100 mb-0" id="barang-table">
+                            <thead>
+                                <tr>
+                                    <th class="text-center no-sort">No</th>
+                                    <th>Kode</th>
+                                    <th>Nama Barang</th>
+                                    <th>Kategori</th>
+                                    <th>Satuan Utuh</th>
+                                    <th>Satuan Eceran</th>
+                                    <th class="text-end">Stok Utuh</th>
+                                    <th class="text-end">Stok Eceran</th>
+                                    <th class="text-end">Harga Beli</th>
+                                    <th class="text-end">Harga Jual</th>
+                                    <th class="text-center">Status</th>
+                                    <th class="text-center no-sort">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="barang-tbody">
+                                <!-- Table data loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Add Barang -->
+    <div class="modal fade" id="addBarangModal" tabindex="-1" aria-labelledby="addBarangModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-primary text-white py-3">
+                    <h5 class="modal-title fw-bold" id="addBarangModalLabel"><i class="fa-solid fa-circle-plus me-2"></i> Tambah Barang Baru</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="addBarangForm">
+                    <div class="modal-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-12">
+                                <label for="add_nama_barang" class="form-label fw-medium">Nama Barang</label>
+                                <input type="text" class="form-control" name="nama_barang" id="add_nama_barang" placeholder="Masukkan nama barang" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="add_id_kategori" class="form-label fw-medium">Kategori</label>
+                                <select class="form-select" name="id_kategori" id="add_id_kategori" required>
+                                    <option value="" disabled selected>Pilih Kategori...</option>
+                                    <!-- Options loaded dynamically -->
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="add_satuan" class="form-label fw-medium">Satuan Utuh</label>
+                                <input type="text" class="form-control" name="satuan" id="add_satuan" placeholder="Contoh: Sak, Batang, Dus" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="add_satuan_eceran" class="form-label fw-medium">Satuan Eceran (Opsional)</label>
+                                <input type="text" class="form-control" name="satuan_eceran" id="add_satuan_eceran" placeholder="Contoh: Kg, Pcs, Meter">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="add_nilai_konversi" class="form-label fw-medium">Konversi (1 Utuh = X Eceran)</label>
+                                <input type="number" class="form-control" name="nilai_konversi" id="add_nilai_konversi" value="1" min="1" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="add_harga_beli" class="form-label fw-medium">Harga Beli (Rp)</label>
+                                <input type="number" class="form-control" name="harga_beli" id="add_harga_beli" placeholder="0" required min="0">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="add_harga_jual" class="form-label fw-medium">Harga Jual (Rp)</label>
+                                <input type="number" class="form-control" name="harga_jual" id="add_harga_jual" placeholder="0" required min="0">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="add_stok" class="form-label fw-medium">Stok Utuh Awal</label>
+                                <input type="number" class="form-control" name="stok" id="add_stok" value="0" required min="0">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="add_stok_minimum" class="form-label fw-medium">Stok Minimum</label>
+                                <input type="number" class="form-control" name="stok_minimum" id="add_stok_minimum" value="5" required min="0">
+                            </div>
+                            <input type="hidden" name="lead_time" id="add_lead_time" value="3">
+                            <input type="hidden" name="safety_stock" id="add_safety_stock" value="5">
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 p-3 bg-light">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary px-4">Simpan Barang</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Edit Barang -->
+    <div class="modal fade" id="editBarangModal" tabindex="-1" aria-labelledby="editBarangModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-primary text-white py-3">
+                    <h5 class="modal-title fw-bold" id="editBarangModalLabel"><i class="fa-solid fa-pen-to-square me-2"></i> Ubah Data Barang</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="editBarangForm">
+                    <input type="hidden" name="id_barang" id="edit_id_barang">
+                    <div class="modal-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="edit_kode_barang" class="form-label fw-medium">Kode Barang (Otomatis)</label>
+                                <input type="text" class="form-control bg-light font-monospace" id="edit_kode_barang" readonly>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="edit_nama_barang" class="form-label fw-medium">Nama Barang</label>
+                                <input type="text" class="form-control" name="nama_barang" id="edit_nama_barang" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="edit_id_kategori" class="form-label fw-medium">Kategori</label>
+                                <select class="form-select" name="id_kategori" id="edit_id_kategori" required>
+                                    <!-- Options loaded dynamically -->
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="edit_satuan" class="form-label fw-medium">Satuan Utuh</label>
+                                <input type="text" class="form-control" name="satuan" id="edit_satuan" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="edit_satuan_eceran" class="form-label fw-medium">Satuan Eceran (Opsional)</label>
+                                <input type="text" class="form-control" name="satuan_eceran" id="edit_satuan_eceran">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="edit_nilai_konversi" class="form-label fw-medium">Konversi (1 Utuh = X Eceran)</label>
+                                <input type="number" class="form-control" name="nilai_konversi" id="edit_nilai_konversi" min="1" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="edit_harga_beli" class="form-label fw-medium">Harga Beli (Rp)</label>
+                                <input type="number" class="form-control" name="harga_beli" id="edit_harga_beli" required min="0">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="edit_harga_jual" class="form-label fw-medium">Harga Jual (Rp)</label>
+                                <input type="number" class="form-control" name="harga_jual" id="edit_harga_jual" required min="0">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="edit_stok" class="form-label fw-medium">Stok Utuh</label>
+                                <input type="number" class="form-control" name="stok" id="edit_stok" required min="0">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="edit_stok_minimum" class="form-label fw-medium">Stok Minimum</label>
+                                <input type="number" class="form-control" name="stok_minimum" id="edit_stok_minimum" required min="0">
+                            </div>
+                            <input type="hidden" name="lead_time" id="edit_lead_time" value="3">
+                            <input type="hidden" name="safety_stock" id="edit_safety_stock" value="5">
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 p-3 bg-light">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary px-4">Simpan Perubahan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Detail Analisis Min-Max & ROP -->
+    <div class="modal fade" id="modalMinMaxDetail" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-dark text-white py-3">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-calculator me-2 text-warning"></i> Analisis Min-Max Stock & ROP</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3 p-3 bg-light rounded border">
+                        <div>
+                            <span class="text-muted small d-block">Kode & Nama Barang:</span>
+                            <strong class="fs-5 text-dark" id="mm_nama_barang">BRG0001 - Semen Tiga Roda</strong>
+                        </div>
+                        <div class="text-end">
+                            <span class="text-muted small d-block">Status Kondisi Stok:</span>
+                            <span class="badge fs-6" id="mm_status_badge">Aman</span>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3 col-6">
+                            <div class="p-3 bg-light rounded text-center border">
+                                <span class="text-muted small d-block mb-1">Stok Fisik Saat Ini</span>
+                                <h4 class="fw-bold text-primary mb-0" id="mm_stok_saat_ini">0</h4>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <div class="p-3 bg-light rounded text-center border">
+                                <span class="text-muted small d-block mb-1">Rata-rata Pemakaian</span>
+                                <h4 class="fw-bold text-dark mb-0" id="mm_average_usage">0</h4>
+                                <span class="small text-muted" id="mm_periode_hari">/ hari (30 hari)</span>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <div class="p-3 bg-light rounded text-center border">
+                                <span class="text-muted small d-block mb-1">Lead Time Supplier</span>
+                                <h4 class="fw-bold text-dark mb-0" id="mm_lead_time">3</h4>
+                                <span class="small text-muted">Hari</span>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <div class="p-3 bg-light rounded text-center border">
+                                <span class="text-muted small d-block mb-1">Safety Stock</span>
+                                <h4 class="fw-bold text-dark mb-0" id="mm_safety_stock">5</h4>
+                                <span class="small text-muted">Unit Pengaman</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 bg-light p-3 mb-3">
+                        <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-square-root-variable me-2 text-primary"></i>Rincian Hasil Perhitungan Rumus:</h6>
+                        <div class="row g-3 small">
+                            <div class="col-md-6">
+                                <div class="p-2 bg-white rounded border">
+                                    <span class="fw-semibold d-block text-dark">1. Min Stok (Stok Minimum Dinamis)</span>
+                                    <span class="text-muted d-block">= (Lead Time × AU) + Safety Stock</span>
+                                    <span class="text-muted d-block" id="mm_calc_min">= (0 × 0) + 0</span>
+                                    <strong class="fs-6 text-danger" id="mm_val_min">0 Sak</strong>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-2 bg-white rounded border">
+                                    <span class="fw-semibold d-block text-dark">2. Max Stok (Batas Maksimum Stok)</span>
+                                    <span class="text-muted d-block">= 2 × (Lead Time × AU) + Safety Stock</span>
+                                    <span class="text-muted d-block" id="mm_calc_max">= 2 × (0 × 0) + 0</span>
+                                    <strong class="fs-6 text-primary" id="mm_val_max">0 Sak</strong>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-2 bg-white rounded border">
+                                    <span class="fw-semibold d-block text-dark">3. Reorder Point (ROP - Titik Pesan Ulang)</span>
+                                    <span class="text-muted d-block">= (Lead Time × Average Usage) + Safety Stock</span>
+                                    <span class="text-muted d-block" id="mm_calc_rop">= (0 × 0) + 0</span>
+                                    <strong class="fs-6 text-warning text-dark" id="mm_val_rop">0 Sak</strong>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-2 bg-white rounded border">
+                                    <span class="fw-semibold d-block text-dark">4. Q (Kuantitas Pemesanan / Reorder Qty)</span>
+                                    <span class="text-muted d-block">= Max Stok − Min Stok</span>
+                                    <span class="text-muted d-block" id="mm_calc_q">= 0 − 0</span>
+                                    <strong class="fs-6 text-success" id="mm_val_q">0 Sak</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kartu Rekomendasi Restok -->
+                    <div class="card border-0 bg-light p-3 mb-3 border-start border-4 border-warning" id="mm_card_rekomendasi">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="fw-bold text-dark mb-1"><i class="fa-solid fa-truck-ramp-box me-2 text-warning"></i>Rekomendasi Pengadaan / Restok:</h6>
+                                <p class="text-muted small mb-0" id="mm_desc_rekomendasi">Rekomendasi dihitung hingga batas Max Stok saat stok mencapai/di bawah ROP.</p>
+                            </div>
+                            <div class="text-end">
+                                <span class="text-muted small d-block">Disarankan Pengadaan:</span>
+                                <span class="fs-4 fw-bold text-primary" id="mm_val_rekomendasi">+0 Sak</span>
+                            </div>
+                        </div>
+                        <div class="mt-2 pt-2 border-top d-flex justify-content-between align-items-center small text-muted">
+                            <span>Barang Sedang Dipesan (On Order): <strong class="text-dark" id="mm_val_on_order">0 Sak</strong></span>
+                            <span id="mm_badge_rekomendasi" class="badge bg-secondary">Status</span>
+                        </div>
+                        <div class="mt-2 text-muted" style="font-size: 11px;">
+                            <i class="fa-solid fa-circle-info me-1"></i>Rekomendasi hanya sebagai bahan pertimbangan; keputusan dan realisasi pemesanan tetap dilakukan oleh user.
+                        </div>
+                    </div>
+
+                    <!-- Kartu Evaluasi Konsistensi Min Stok -->
+                    <div class="card border-0 bg-light p-3 mb-3 border-start border-4 border-info">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="fw-bold text-dark mb-1"><i class="fa-solid fa-scale-balanced me-2 text-primary"></i>Evaluasi Konsistensi Min Stok:</h6>
+                                <p class="small text-muted mb-2" id="mm_konsistensi_pesan">Min Stok user konsisten dengan rumus.</p>
+                                <div class="d-flex gap-3 small">
+                                    <span>Min Stok User (Baseline): <strong class="text-dark" id="mm_user_min">0 Sak</strong></span>
+                                    <span>Min Stok Rumus (LT×AU+SS): <strong class="text-dark" id="mm_rumus_min">0 Sak</strong></span>
+                                </div>
+                            </div>
+                            <div id="mm_sync_wrapper" class="d-none">
+                                <button type="button" class="btn btn-sm btn-outline-primary" id="btn-apply-rumus-min">
+                                    <i class="fa-solid fa-arrows-rotate me-1"></i>Terapkan Min Stok Rumus
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 bg-light">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Pecah Satuan Barang -->
+    <div class="modal fade" id="modalPemecahanSatuan" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-warning text-dark py-3">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-boxes-packing me-2"></i> Pemecahan Satuan Barang</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="formPemecahanSatuan">
+                    <div class="modal-body p-4">
+                        <div class="mb-3">
+                            <label for="pemecahan_id_inventori" class="form-label fw-medium">Pilih Barang</label>
+                            <select class="form-select" id="pemecahan_id_inventori" required>
+                                <option value="" disabled selected>Pilih Barang yang akan dipecah...</option>
+                            </select>
+                        </div>
+                        <div class="card bg-light border-0 p-3 mb-3 d-none" id="pemecahan_info_card">
+                            <div class="row g-2 small">
+                                <div class="col-6">
+                                    <span class="text-muted d-block">Stok Utuh Saat Ini:</span>
+                                    <strong class="text-primary fs-6" id="info_stok_utuh">0 Sak</strong>
+                                </div>
+                                <div class="col-6">
+                                    <span class="text-muted d-block">Stok Eceran Saat Ini:</span>
+                                    <strong class="text-success fs-6" id="info_stok_eceran">0 Kg</strong>
+                                </div>
+                                <div class="col-12 border-top pt-2 mt-2">
+                                    <span class="text-muted">Konversi:</span>
+                                    <span class="badge bg-secondary ms-1" id="info_konversi">1 Sak = 50 Kg</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="pemecahan_qty_utuh" class="form-label fw-medium">Jumlah Utuh yang Dipecah</label>
+                            <input type="number" class="form-control" id="pemecahan_qty_utuh" min="1" placeholder="Masukkan jumlah satuan utuh" required>
+                        </div>
+                        <div class="p-2.5 bg-success bg-opacity-10 border border-success rounded d-none mb-3" id="pemecahan_preview_card">
+                            <span class="small text-secondary d-block">Hasil Konversi Eceran:</span>
+                            <strong class="text-success fs-5" id="pemecahan_preview_text">+ 50 Kg</strong>
+                        </div>
+                        <div>
+                            <label for="pemecahan_keterangan" class="form-label small text-muted">Keterangan (Opsional)</label>
+                            <input type="text" class="form-control form-control-sm" id="pemecahan_keterangan" placeholder="Contoh: Pemecahan 1 Sak menjadi Kg">
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 p-3 bg-light">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-warning fw-semibold px-4">Proses Pemecahan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Histori Pemecahan -->
+    <div class="modal fade" id="modalHistoriPemecahan" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-info text-dark py-3">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-clock-rotate-left me-2"></i> Riwayat Pemecahan Satuan</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle w-100" id="histori-pemecahan-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 50px;">No</th>
+                                    <th>Tanggal</th>
+                                    <th>Nama Barang</th>
+                                    <th class="text-center">Jumlah Dipecah</th>
+                                    <th class="text-center">Hasil Eceran</th>
+                                    <th>Keterangan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="histori-pemecahan-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- jQuery, Bootstrap & DataTables JS -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        let dataTableInstance = null;
+
+        $(document).ready(function () {
+            // FUNGSI: Mengambil nama admin dari sessionStorage/localStorage dan menampilkan di navbar.
+            const username = sessionStorage.getItem('username') || localStorage.getItem('username') || 'Admin';
+            $('#logged-username').text(username);
+            $('#logged-username-mobile').text('Hi, ' + username);
+
+            // FUNGSI: Event listener click untuk sidebar Collapse.
+            $('#sidebarCollapse').on('click', function () {
+                $('#sidebar').toggleClass('active');
+                $('#content').toggleClass('active');
+            });
+
+            // FUNGSI: Memuat data dropdown kategori dan tabel utama saat pertama kali halaman dibuka.
+            loadKategoriDropdowns();
+            loadBarangTable();
+
+            // FUNGSI: Form Submit: Tambah Barang Baru.
+            $('#addBarangForm').on('submit', function (e) {
+                e.preventDefault();
+                const item = {
+                    nama_barang: $('#add_nama_barang').val().trim(),
+                    id_kategori: $('#add_id_kategori').val(),
+                    satuan: $('#add_satuan').val().trim(),
+                    satuan_eceran: $('#add_satuan_eceran').val().trim() || null,
+                    nilai_konversi: $('#add_nilai_konversi').val(),
+                    harga_beli: $('#add_harga_beli').val(),
+                    harga_jual: $('#add_harga_jual').val(),
+                    stok: $('#add_stok').val(),
+                    stok_minimum: $('#add_stok_minimum').val(),
+                    lead_time: $('#add_lead_time').val(),
+                    safety_stock: $('#add_safety_stock').val()
+                };
+
+                try {
+                    DB.addBarang(item);
+                    $('#addBarangModal').modal('hide');
+                    $('#addBarangForm')[0].reset();
+                    showAlert('Barang berhasil ditambahkan!', 'success');
+                    loadBarangTable();
+                } catch (err) {
+                    alert('Gagal menambahkan barang: ' + err.message);
+                }
+            });
+
+            // FUNGSI: Form Submit: Edit data barang.
+            $('#editBarangForm').on('submit', function (e) {
+                e.preventDefault();
+                const id = $('#edit_id_barang').val();
+                const item = {
+                    nama_barang: $('#edit_nama_barang').val().trim(),
+                    id_kategori: $('#edit_id_kategori').val(),
+                    satuan: $('#edit_satuan').val().trim(),
+                    satuan_eceran: $('#edit_satuan_eceran').val().trim() || null,
+                    nilai_konversi: $('#edit_nilai_konversi').val(),
+                    harga_beli: $('#edit_harga_beli').val(),
+                    harga_jual: $('#edit_harga_jual').val(),
+                    stok: $('#edit_stok').val(),
+                    stok_minimum: $('#edit_stok_minimum').val(),
+                    lead_time: $('#edit_lead_time').val(),
+                    safety_stock: $('#edit_safety_stock').val()
+                };
+
+                try {
+                    DB.updateBarang(id, item);
+                    $('#editBarangModal').modal('hide');
+                    showAlert('Barang berhasil diperbarui!', 'success');
+                    loadBarangTable();
+                } catch (err) {
+                    alert('Gagal diperbarui: ' + err.message);
+                }
+            });
+
+            // FUNGSI: Event listener click untuk tombol Edit (.btn-edit).
+            $(document).on('click', '.btn-edit', function () {
+                const id = $(this).data('id');
+                const code = $(this).data('code');
+                const name = $(this).data('name');
+                const cat = $(this).data('cat');
+                const unit = $(this).data('unit');
+                const unitEceran = $(this).data('uniteceran');
+                const konversi = $(this).data('konversi');
+                const buy = $(this).data('buy');
+                const sell = $(this).data('sell');
+                const stock = $(this).data('stock');
+                const min = $(this).data('min');
+                const lt = $(this).data('lt');
+                const ss = $(this).data('ss');
+ 
+                $('#edit_id_barang').val(id);
+                $('#edit_kode_barang').val(code);
+                $('#edit_nama_barang').val(name);
+                $('#edit_id_kategori').val(cat);
+                $('#edit_satuan').val(unit);
+                $('#edit_satuan_eceran').val(unitEceran || '');
+                $('#edit_nilai_konversi').val(konversi || 1);
+                $('#edit_harga_beli').val(buy);
+                $('#edit_harga_jual').val(sell);
+                $('#edit_stok').val(stock);
+                $('#edit_stok_minimum').val(min);
+                $('#edit_lead_time').val(lt !== undefined ? lt : 3);
+                $('#edit_safety_stock').val(ss !== undefined ? ss : 5);
+            });
+
+            // FUNGSI: Event listener click untuk tombol Detail Min-Max & ROP (.btn-minmax)
+            $(document).on('click', '.btn-minmax', function () {
+                const id = $(this).data('id');
+                const calc = DB.calculateMinMaxROP(id);
+                if (!calc) return;
+
+                $('#mm_nama_barang').text(`${calc.kode_barang} - ${calc.nama_barang}`);
+                $('#mm_status_badge').text(calc.status_stok).attr('class', `badge fs-6 ${calc.status_badge_class}`);
+                $('#mm_stok_saat_ini').text(`${calc.stok} ${calc.satuan}`);
+                $('#mm_average_usage').text(`${calc.average_usage} ${calc.satuan}`);
+                $('#mm_periode_hari').text(`/ hari (analisis ${calc.periode_hari} hari)`);
+                $('#mm_lead_time').text(calc.lead_time);
+                $('#mm_safety_stock').text(`${calc.safety_stock} ${calc.satuan}`);
+
+                $('#mm_calc_min').text(`= (${calc.lead_time} × ${calc.average_usage}) + ${calc.safety_stock}`);
+                $('#mm_val_min').text(`${calc.min_stok} ${calc.satuan}`);
+
+                $('#mm_calc_max').text(`= 2 × (${calc.lead_time} × ${calc.average_usage}) + ${calc.safety_stock}`);
+                $('#mm_val_max').text(`${calc.max_stok} ${calc.satuan}`);
+
+                $('#mm_calc_rop').text(`= (${calc.lead_time} × ${calc.average_usage}) + ${calc.safety_stock}`);
+                $('#mm_val_rop').text(`${calc.ROP} ${calc.satuan}`);
+
+                $('#mm_calc_q').text(`= ${calc.max_stok} − ${calc.min_stok}`);
+                $('#mm_val_q').text(`${calc.Q} ${calc.satuan}`);
+
+                // Rekomendasi Restok
+                $('#mm_val_rekomendasi').text(`+${calc.rekomendasi_restok} ${calc.satuan}`);
+                $('#mm_val_on_order').text(`${calc.on_order} ${calc.satuan}`);
+                if (calc.butuh_pengadaan) {
+                    $('#mm_badge_rekomendasi').text('Perlu Pengadaan Barang').attr('class', 'badge bg-warning text-dark');
+                    $('#mm_card_rekomendasi').attr('class', 'card border-0 bg-light p-3 mb-3 border-start border-4 border-warning');
+                } else {
+                    $('#mm_badge_rekomendasi').text('Stok Masih Aman').attr('class', 'badge bg-success');
+                    $('#mm_card_rekomendasi').attr('class', 'card border-0 bg-light p-3 mb-3 border-start border-4 border-success');
+                }
+
+                // Konsistensi Min Stok
+                $('#mm_user_min').text(`${calc.stok_minimum_user} ${calc.satuan}`);
+                $('#mm_rumus_min').text(`${calc.min_stok} ${calc.satuan}`);
+                $('#mm_konsistensi_pesan').text(calc.konsistensi_pesan);
+
+                if (!calc.is_consistent) {
+                    $('#mm_sync_wrapper').removeClass('d-none');
+                    $('#btn-apply-rumus-min').data('id', calc.id_inventori).data('min', calc.min_stok);
+                } else {
+                    $('#mm_sync_wrapper').addClass('d-none');
+                }
+
+                const modal = new bootstrap.Modal(document.getElementById('modalMinMaxDetail'));
+                modal.show();
+            });
+
+            // FUNGSI: Event listener click untuk menyinkronkan hasil rumus Min Stok ke data master
+            $(document).on('click', '#btn-apply-rumus-min', function () {
+                const id = $(this).data('id');
+                const minVal = $(this).data('min');
+                if (confirm(`Apakah Anda ingin memperbarui Min Stok master barang menjadi ${minVal} unit (sesuai hasil rumus dinamis)?`)) {
+                    DB.applyCalculatedMinStock(id);
+                    showAlert('Min Stok master barang berhasil diperbarui sesuai hasil rumus!', 'success');
+                    loadBarangTable();
+                    // Tutup modal
+                    const modalEl = document.getElementById('modalMinMaxDetail');
+                    const modalInstance = bootstrap.Modal.getInstance(modalEl);
+                    if (modalInstance) modalInstance.hide();
+                }
+            });
+
+            // FUNGSI: Event listener click untuk tombol Hapus (.btn-delete).
+            $(document).on('click', '.btn-delete', function (e) {
+                e.preventDefault();
+                const id = $(this).data('id');
+                const name = $(this).data('name');
+
+                if (confirm(`Apakah Anda yakin ingin menghapus barang '${name}' ini?`)) {
+                    try {
+                        DB.deleteBarang(id);
+                        showAlert('Barang berhasil dihapus!', 'success');
+                        loadBarangTable();
+                    } catch (err) {
+                        showAlert(err.message, 'danger');
+                    }
+                }
+            });
+
+            // ==========================================
+            // EVENT HANDLERS PEMECAHAN SATUAN BARANG
+            // ==========================================
+            $('#modalPemecahanSatuan').on('show.bs.modal', function () {
+                populatePemecahanSelect();
+                $('#formPemecahanSatuan')[0].reset();
+                $('#pemecahan_info_card').addClass('d-none');
+                $('#pemecahan_preview_card').addClass('d-none');
+            });
+
+            $('#pemecahan_id_inventori').on('change', function () {
+                const idInt = parseInt($(this).val());
+                const barangList = DB.getBarang();
+                const item = barangList.find(b => b.id_inventori === idInt);
+
+                if (item) {
+                    const sUtuh = item.satuan || 'Utuh';
+                    const sEceran = item.satuan_eceran || '-';
+                    const konversi = parseInt(item.nilai_konversi) || 1;
+                    const stokUtuh = item.stok_utuh !== undefined ? item.stok_utuh : item.stok;
+                    const stokEceran = item.stok_eceran || 0;
+
+                    $('#info_stok_utuh').text(`${stokUtuh} ${sUtuh}`);
+                    $('#info_stok_eceran').text(`${stokEceran} ${sEceran}`);
+                    $('#info_konversi').text(`1 ${sUtuh} = ${konversi} ${sEceran}`);
+                    $('#pemecahan_info_card').removeClass('d-none');
+
+                    if (!item.satuan_eceran || konversi <= 1) {
+                        alert(`Perhatian: Barang '${item.nama_barang}' belum memiliki konfigurasi Satuan Eceran dan Nilai Konversi yang valid. Silakan edit data barang terlebih dahulu jika ingin dipecah.`);
+                    }
+
+                    calculatePemecahanPreview();
+                } else {
+                    $('#pemecahan_info_card').addClass('d-none');
+                    $('#pemecahan_preview_card').addClass('d-none');
+                }
+            });
+
+            $('#pemecahan_qty_utuh').on('input keyup', function () {
+                calculatePemecahanPreview();
+            });
+
+            function calculatePemecahanPreview() {
+                const idInt = parseInt($('#pemecahan_id_inventori').val());
+                const qtyUtuh = parseInt($('#pemecahan_qty_utuh').val()) || 0;
+                const barangList = DB.getBarang();
+                const item = barangList.find(b => b.id_inventori === idInt);
+
+                if (item && item.satuan_eceran && qtyUtuh > 0) {
+                    const konversi = parseInt(item.nilai_konversi) || 1;
+                    const totalHasil = qtyUtuh * konversi;
+                    $('#pemecahan_preview_text').text(`+ ${formatNumber(totalHasil)} ${item.satuan_eceran}`);
+                    $('#pemecahan_preview_card').removeClass('d-none');
+                } else {
+                    $('#pemecahan_preview_card').addClass('d-none');
+                }
+            }
+
+            $('#formPemecahanSatuan').on('submit', function (e) {
+                e.preventDefault();
+                const id = $('#pemecahan_id_inventori').val();
+                const qtyUtuh = $('#pemecahan_qty_utuh').val();
+                const ket = $('#pemecahan_keterangan').val().trim();
+
+                try {
+                    DB.addPemecahanSatuan({
+                        id_inventori: id,
+                        qty_utuh: qtyUtuh,
+                        keterangan: ket
+                    });
+                    $('#modalPemecahanSatuan').modal('hide');
+                    showAlert('Pemecahan satuan barang berhasil diproses dan disimpan!', 'success');
+                    loadBarangTable();
+                } catch (err) {
+                    alert('Gagal memproses pemecahan: ' + err.message);
+                }
+            });
+
+            $('#modalHistoriPemecahan').on('show.bs.modal', function () {
+                loadHistoriPemecahanTable();
+            });
+        });
+
+        function populatePemecahanSelect() {
+            const barangList = DB.getBarang();
+            const select = $('#pemecahan_id_inventori');
+            select.empty().append('<option value="" disabled selected>Pilih Barang yang akan dipecah...</option>');
+
+            barangList.forEach(b => {
+                const sEceran = b.satuan_eceran ? ` (${b.satuan} -> ${b.satuan_eceran})` : '';
+                select.append(`<option value="${b.id_inventori}">${escapeHtml(b.kode_barang)} - ${escapeHtml(b.nama_barang)}${sEceran}</option>`);
+            });
+        }
+
+        function loadHistoriPemecahanTable() {
+            const history = DB.getPemecahanHistory();
+            const tbody = $('#histori-pemecahan-tbody');
+            tbody.empty();
+
+            if (history.length === 0) {
+                tbody.append('<tr><td colspan="6" class="text-center text-muted py-3">Belum ada riwayat pemecahan barang.</td></tr>');
+                return;
+            }
+
+            history.forEach((h, idx) => {
+                tbody.append(`
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td><span class="small text-muted">${h.tanggal}</span></td>
+                        <td><span class="fw-semibold text-dark">${escapeHtml(h.nama_barang)}</span></td>
+                        <td class="text-center"><span class="badge bg-warning text-dark">${h.qty_utuh} ${escapeHtml(h.satuan_utuh)}</span></td>
+                        <td class="text-center"><span class="badge bg-success">+ ${formatNumber(h.qty_eceran)} ${escapeHtml(h.satuan_eceran)}</span></td>
+                        <td><span class="small text-secondary">${escapeHtml(h.keterangan || '-')}</span></td>
+                    </tr>
+                `);
+            });
+        }
+
+        // FUNGSI: loadKategoriDropdowns()
+        function loadKategoriDropdowns() {
+            const categories = DB.getCategories();
+            const addSelect = $('#add_id_kategori');
+            const editSelect = $('#edit_id_kategori');
+
+            addSelect.empty().append('<option value="" disabled selected>Pilih Kategori...</option>');
+            editSelect.empty().append('<option value="" disabled selected>Pilih Kategori...</option>');
+
+            categories.forEach(c => {
+                const optHtml = `<option value="${c.id_kategori}">${escapeHtml(c.nama_kategori)}</option>`;
+                addSelect.append(optHtml);
+                editSelect.append(optHtml);
+            });
+        }
+
+        // FUNGSI: loadBarangTable()
+        function loadBarangTable() {
+            const barangList = DB.getBarang();
+            const tbody = $('#barang-tbody');
+
+            if (dataTableInstance) {
+                dataTableInstance.destroy();
+            }
+
+            tbody.empty();
+
+            barangList.forEach((b, index) => {
+                const stokUtuhVal = b.stok_utuh !== undefined ? b.stok_utuh : b.stok;
+                const stokEceranVal = b.stok_eceran || 0;
+
+                // Hitung status Min-Max & ROP
+                const calc = DB.calculateMinMaxROP(b.id_inventori);
+                const badge = `<span class="badge ${calc ? calc.status_badge_class : 'bg-secondary'}">${calc ? calc.status_stok : 'Normal'}</span>`;
+
+                const sEceranDisplay = b.satuan_eceran ? `<span class="badge bg-light text-dark">${escapeHtml(b.satuan_eceran)} (1=${b.nilai_konversi})</span>` : '<span class="text-muted small">-</span>';
+                const stokEceranDisplay = b.satuan_eceran ? `<span class="fw-bold text-success">${formatNumber(stokEceranVal)}</span> <span class="small text-muted">${escapeHtml(b.satuan_eceran)}</span>` : '<span class="text-muted small">-</span>';
+
+                tbody.append(`
+                    <tr>
+                        <td data-label="No" class="text-center">${index + 1}</td>
+                        <td data-label="Kode"><span class="badge bg-secondary">${escapeHtml(b.kode_barang)}</span></td>
+                        <td data-label="Nama Barang"><span class="fw-semibold text-dark nama-barang-text" title="${escapeHtml(b.nama_barang)}">${escapeHtml(b.nama_barang)}</span></td>
+                        <td data-label="Kategori">${escapeHtml(b.nama_kategori)}</td>
+                        <td data-label="Satuan Utuh"><span class="fw-medium text-dark">${escapeHtml(b.satuan)}</span></td>
+                        <td data-label="Satuan Eceran">${sEceranDisplay}</td>
+                        <td data-label="Stok Utuh" class="text-end fw-bold text-primary">${formatNumber(stokUtuhVal)} <span class="small text-muted fw-normal">${escapeHtml(b.satuan)}</span></td>
+                        <td data-label="Stok Eceran" class="text-end">${stokEceranDisplay}</td>
+                        <td data-label="Harga Beli" class="text-end">Rp ${formatNumber(b.harga_beli)}</td>
+                        <td data-label="Harga Jual" class="text-end">Rp ${formatNumber(b.harga_jual)}</td>
+                        <td data-label="Status" class="text-center">${badge}</td>
+                        <td data-label="Aksi" class="text-center">
+                            <div class="d-inline-flex align-items-center justify-content-center gap-1">
+                                <button type="button" class="btn btn-sm btn-outline-primary btn-edit"
+                                        data-id="${b.id_barang}"
+                                        data-code="${escapeHtml(b.kode_barang)}"
+                                        data-name="${escapeHtml(b.nama_barang)}"
+                                        data-cat="${b.id_kategori}"
+                                        data-unit="${escapeHtml(b.satuan)}"
+                                        data-uniteceran="${escapeHtml(b.satuan_eceran || '')}"
+                                        data-konversi="${b.nilai_konversi || 1}"
+                                        data-buy="${b.harga_beli}"
+                                        data-sell="${b.harga_jual}"
+                                        data-stock="${stokUtuhVal}"
+                                        data-min="${b.stok_minimum}"
+                                        data-lt="${b.lead_time}"
+                                        data-ss="${b.safety_stock}"
+                                        data-bs-toggle="modal" data-bs-target="#editBarangModal"
+                                        title="Edit Barang">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-danger btn-delete"
+                                        data-id="${b.id_barang}"
+                                        data-name="${escapeHtml(b.nama_barang)}"
+                                        title="Hapus Barang">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `);
+            });
+
+            // Jalankan ulang DataTables
+            dataTableInstance = $('#barang-table').DataTable({
+                autoWidth: false,
+                columnDefs: [
+                    { orderable: false, targets: [0, 11] }
+                ],
+                language: {
+                    url: 'https://cdn.datatables.net/plug-ins/1.13.4/i18n/id.json'
+                }
+            });
+        }
+
+        function showAlert(message, type) {
+            $('#alert-container').html(`
+                <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                    <i class="fa-solid ${type === 'success' ? 'fa-circle-check' : 'fa-circle-xmark'} me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            `);
+        }
+
+        function formatNumber(num) {
+            return new Intl.NumberFormat('id-ID').format(num);
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text
+                .toString()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
