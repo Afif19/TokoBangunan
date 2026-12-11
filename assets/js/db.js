@@ -13,7 +13,7 @@ const DB = {
 
     _getApiUrl: function (action) {
         const rootPath = (typeof window !== 'undefined' && window.location && window.location.pathname.includes('/auth/')) ? '../' : '';
-        return `${rootPath}api/db.php?action=${encodeURIComponent(action)}`;
+        return `${rootPath}API/db.php?action=${encodeURIComponent(action)}`;
     },
 
     _requestApi: function (action, method = 'GET', payload = null) {

@@ -4,11 +4,14 @@
  * Menghubungkan frontend HTML/JS (db.js) langsung ke database MySQL (phpMyAdmin).
  */
 
+ini_set('display_errors', '0');
+date_default_timezone_set('Asia/Jakarta');
+
 session_start();
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 
-require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../Database.php';
 
 function jsonResponse(array $payload, int $statusCode = 200): void
 {
@@ -651,7 +654,7 @@ try {
                     $curUtuh = isset($bRow['stok_utuh']) ? (int)$bRow['stok_utuh'] : (int)$bRow['stok'];
                     $newUtuh = $curUtuh + $qty;
                     $newSell = $sell > 0 ? $sell : (float)$bRow['harga_jual'];
-                    $newSatuan = $satuanItem !== '' ? $satuanItem : $bRow['satuan'];
+                    $newSatuan = ($satuanItem !== '' && $satuanItem !== '-') ? $satuanItem : $bRow['satuan'];
                     $pdo->prepare('UPDATE barang SET stok = ?, stok_utuh = ?, harga_beli = ?, harga_jual = ?, satuan = ? WHERE id_inventori = ?')
                         ->execute([$newUtuh, $newUtuh, $buy, $newSell, $newSatuan, $idInv]);
                 }

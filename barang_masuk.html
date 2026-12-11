@@ -320,7 +320,7 @@
                                             <div class="input-group input-group-sm">
                                                 <span class="input-group-text bg-light text-muted">Rp</span>
                                                 <input type="number" class="form-control border-start-0" id="harga_beli"
-                                                    placeholder="0" required min="0">
+                                                    placeholder="0" required min="0" step="any">
                                             </div>
                                         </div>
                                         <div class="col-md-2">
@@ -330,7 +330,7 @@
                                             <div class="input-group input-group-sm">
                                                 <span class="input-group-text bg-light text-muted">Rp</span>
                                                 <input type="number" class="form-control border-start-0" id="harga_jual"
-                                                    placeholder="0" required min="0">
+                                                    placeholder="0" required min="0" step="any">
                                             </div>
                                         </div>
                                         <div class="col-md-2 d-grid">
@@ -602,13 +602,17 @@
             const barangCatalog = DB.getTable('barang');
 
             searchInput.on('input', function () {
+                $('#selected_id_inventori').val('');
+                $('#selected_satuan').val('');
+                selectedProductObj = null;
                 const query = $(this).val().trim().toLowerCase();
+                const currentCatalog = DB.getTable('barang');
                 suggestionsContainer.empty().addClass('d-none');
 
                 if (query.length === 0) return;
 
                 // 1. Cek pencocokan eksak untuk Barcode Scanner
-                const exactMatch = barangCatalog.find(b => b.kode_barang.toLowerCase() === query);
+                const exactMatch = currentCatalog.find(b => b.kode_barang.toLowerCase() === query);
                 if (exactMatch) {
                     selectProduct(exactMatch);
                     suggestionsContainer.empty().addClass('d-none');
@@ -617,7 +621,7 @@
                 }
 
                 // 2. Filter saran dropdown
-                const matches = barangCatalog.filter(b =>
+                const matches = currentCatalog.filter(b =>
                     b.nama_barang.toLowerCase().includes(query) ||
                     b.kode_barang.toLowerCase().includes(query)
                 );
@@ -757,7 +761,7 @@
                 const harga_beli = parseFloat($('#harga_beli').val());
                 const harga_jual = parseFloat($('#harga_jual').val());
 
-                if (!nama_barang || qty <= 0 || harga_beli < 0 || harga_jual < 0) {
+                if (!nama_barang || isNaN(qty) || qty <= 0 || isNaN(harga_beli) || harga_beli < 0 || isNaN(harga_jual) || harga_jual < 0) {
                     alert('Lengkapi nama barang, jumlah masuk, dan harga dengan benar!');
                     return;
                 }
@@ -793,7 +797,16 @@
                 $('#jumlah_masuk').val('');
                 $('#harga_beli').val('');
                 $('#harga_jual').val('');
-                $('#satuan-addon').empty().append('<option value="-">-</option>');
+                $('#satuan-addon').empty().append(`
+                    <option value="-">-</option>
+                    <option value="Sak">Sak</option>
+                    <option value="Batang">Batang</option>
+                    <option value="PCS">PCS</option>
+                    <option value="Kg">Kg</option>
+                    <option value="Box">Box</option>
+                    <option value="Meter">Meter</option>
+                    <option value="Lembar">Lembar</option>
+                `);
                 $('#stok-info-wrapper').addClass('d-none');
 
                 searchInput.focus();
@@ -917,11 +930,12 @@
                 $('#selected_id_supplier').val('');
                 $('#alamat_supplier').val('');
                 const query = $(this).val().trim().toLowerCase();
+                const currentSuppliers = DB.getTable('supplier');
                 suggestionsContainer.empty().addClass('d-none');
 
                 if (query.length === 0) return;
 
-                const matches = supplierCatalog.filter(s =>
+                const matches = currentSuppliers.filter(s =>
                     s.nama_supplier.toLowerCase().includes(query) ||
                     s.kode_supplier.toLowerCase().includes(query)
                 );
